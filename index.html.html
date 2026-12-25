@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ad Astra — Video Remote Interpretation Platform</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            astra: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#1e1b4b',
+              950: '#0f172a',
+            },
+            gold: {
+              300: '#fcd34d',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .glass-modal {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 18px rgba(99, 102, 241, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+    }
+    .ring-pulse {
+      animation: pulseRing 1.8s infinite;
+    }
+    @keyframes waveform {
+      0%, 100% { height: 6px; }
+      50% { height: 24px; }
+    }
+    .wave-bar {
+      animation: waveform 1.1s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.2s; }
+    .star-bg {
+      background-image:
+        radial-gradient(1.5px 1.5px at 20% 30%, rgba(251, 191, 36, 0.65) 50%, transparent 100%),
+        radial-gradient(1px 1px at 80% 20%, rgba(255, 255, 255, 0.7) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 45% 75%, rgba(129, 140, 248, 0.7) 50%, transparent 100%),
+        radial-gradient(1px 1px at 70% 65%, rgba(255, 255, 255, 0.5) 50%, transparent 100%),
+        radial-gradient(2px 2px at 15% 80%, rgba(251, 191, 36, 0.4) 50%, transparent 100%),
+        radial-gradient(1px 1px at 90% 85%, rgba(255, 255, 255, 0.6) 50%, transparent 100%),
+        radial-gradient(circle at 75% 25%, rgba(79, 70, 229, 0.32), transparent 55%),
+        radial-gradient(circle at 20% 75%, rgba(245, 158, 11, 0.12), transparent 50%);
+    }
+    /* Subtle custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
+
+  <!-- ===================================================================== -->
+  <!-- 1. AUTHENTICATION / LOGIN VIEW                                        -->
+  <!-- ===================================================================== -->
+  <div id="login-view" class="min-h-screen w-full flex flex-col lg:flex-row">
+    <!-- Left Cosmic Brand Panel -->
+    <div class="hidden lg:flex lg:w-1/2 bg-slate-950 star-bg text-white flex-col justify-between p-12 relative overflow-hidden">
+      <div class="flex items-center gap-3 z-10">
+        <!-- Ad Astra Star/Compass SVG Logo -->
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center shadow-lg shadow-indigo-500/30 border border-indigo-400/30">
+          <svg class="w-6 h-6 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" fill="rgba(251,191,36,0.25)"/>
+            <circle cx="12" cy="12" r="2.2" fill="#fbbf24"/>
+          </svg>
+        </div>
+        <div>
+          <span class="font-display font-bold text-xl tracking-tight">Ad Astra</span>
+          <span class="block text-[11px] uppercase tracking-widest text-indigo-300 font-medium">VRI Enterprise</span>
+        </div>
+      </div>
+
+      <div class="max-w-lg z-10 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 text-xs font-medium">
+          <span class="w-2 h-2 rounded-full bg-gold-400 animate-pulse"></span>
+          Connecting Voices Across the Stars
+        </div>
+        <h1 class="font-display text-4xl xl:text-5xl font-bold leading-tight tracking-tight">
+          Precision Video Remote <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 via-white to-gold-300">Interpretation</span>
+        </h1>
+        <p class="text-slate-300 text-base leading-relaxed">
+          HIPAA-compliant, ultra-low-latency video interpretation workspace engineered for certified medical, legal, and enterprise linguists.
+        </p>
+
+        <div class="grid grid-cols-3 gap-4 pt-4">
+          <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+            <div class="text-2xl font-display font-bold text-white">99.98%</div>
+            <div class="text-xs text-slate-400 mt-1">Uptime SLA</div>
+          </div>
+          <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+            <div class="text-2xl font-display font-bold text-gold-300">256-bit</div>
+            <div class="text-xs text-slate-400 mt-1">Encrypted VRI</div>
+          </div>
+          <div class="p-4 rounded-xl bg-white/5 border border-white/10">
+            <div class="text-2xl font-display font-bold text-indigo-300">&lt; 15s</div>
+            <div class="text-xs text-slate-400 mt-1">Avg. Routing</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-slate-400 z-10 border-t border-white/10 pt-6">
+        <span>&copy; 2026 Ad Astra Language Services</span>
+        <span class="flex items-center gap-2"><i class="fa-solid fa-shield-halved text-emerald-400"></i> ISO 27001 &amp; HIPAA Ready</span>
+      </div>
+    </div>
+
+    <!-- Right Login Form Panel -->
+    <div class="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-10 bg-slate-50 dark:bg-slate-950 star-bg lg:bg-none">
+      <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-xl shadow-slate-200/60 dark:shadow-black/40 border border-slate-200/80 dark:border-slate-800 p-8 sm:p-10">
+        <!-- Mobile Brand Header -->
+        <div class="flex lg:hidden items-center justify-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center shadow-md">
+            <svg class="w-5 h-5 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" fill="rgba(251,191,36,0.25)"/>
+            </svg>
+          </div>
+          <span class="font-display font-bold text-xl text-slate-900 dark:text-white">Ad Astra</span>
+        </div>
+
+        <div class="text-center lg:text-left mb-8">
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-2">
+            <i class="fa-solid fa-lock"></i> Secure Interpreter Portal
+          </span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">Welcome back</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Sign in to access your live interpretation queue.</p>
+        </div>
+
+        <form id="login-form" class="space-y-5" novalidate>
+          <div>
+            <label for="username" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">Username</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                <i class="fa-regular fa-user"></i>
+              </span>
+              <input
+                id="username"
+                name="username"
+                type="text"
+                autocomplete="username"
+                placeholder="Enter your username"
+                required
+                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">Password</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                <i class="fa-solid fa-key"></i>
+              </span>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                required
+                class="w-full pl-10 pr-11 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+              />
+              <button
+                type="button"
+                id="toggle-password"
+                aria-label="Toggle password visibility"
+                class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition"
+              >
+                <i id="toggle-password-icon" class="fa-regular fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Inline error message -->
+          <div id="login-error" class="hidden rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 px-4 py-3 text-sm text-rose-700 dark:text-rose-300 flex items-start gap-2.5">
+            <i class="fa-solid fa-circle-exclamation mt-0.5"></i>
+            <span id="login-error-text">Invalid credentials. Please verify your username and password.</span>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition-all transform active:scale-[0.99] flex items-center justify-center gap-2"
+          >
+            <span>Sign In to Workspace</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+
+        <div class="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+          <span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-info text-indigo-500"></i> Interpreter Portal v4.2</span>
+          <span class="font-medium text-slate-600 dark:text-slate-300">ID: 564365</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. MAIN APPLICATION SHELL                                             -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen w-full flex bg-slate-50 dark:bg-slate-950">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-slate-950/60 z-30 lg:hidden"></div>
+
+    <!-- Left Slate-Dark Sidebar -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-slate-900 text-slate-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 border-r border-slate-800">
+      <div>
+        <!-- Brand Header -->
+        <div class="h-16 px-5 flex items-center justify-between border-b border-slate-800/80">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center shadow-md shadow-indigo-500/20">
+              <svg class="w-5 h-5 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" fill="rgba(251,191,36,0.25)"/>
+                <circle cx="12" cy="12" r="2" fill="#fbbf24"/>
+              </svg>
+            </div>
+            <div>
+              <div class="font-display font-bold text-white leading-tight tracking-tight">Ad Astra</div>
+              <div class="text-[10px] uppercase tracking-widest text-gold-400 font-semibold">VRI Platform</div>
+            </div>
+          </div>
+          <button id="close-sidebar-btn" class="lg:hidden text-slate-400 hover:text-white p-1">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="p-3 space-y-1 mt-2">
+          <button data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors bg-indigo-600 text-white shadow-sm">
+            <i class="fa-solid fa-tower-broadcast w-5 text-center"></i>
+            <span>Dashboard</span>
+          </button>
+          <button data-nav="history" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
+            <i class="fa-solid fa-clock-rotate-left w-5 text-center"></i>
+            <span>Working Hours</span>
+          </button>
+          <button data-nav="earnings" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
+            <i class="fa-solid fa-file-invoice-dollar w-5 text-center"></i>
+            <span>Timesheet &amp; Earnings</span>
+          </button>
+          <button data-nav="glossary" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
+            <i class="fa-solid fa-book-open w-5 text-center"></i>
+            <span>Quick Glossary</span>
+          </button>
+          <button data-nav="profile" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
+            <i class="fa-solid fa-id-badge w-5 text-center"></i>
+            <span>Interpreter Profile</span>
+          </button>
+        </nav>
+
+        <!-- Sidebar Quick Status Summary -->
+        <div class="mx-3 mt-6 p-3.5 rounded-xl bg-slate-800/60 border border-slate-700/70">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Period Hours</div>
+          <div class="flex items-baseline justify-between">
+            <span id="sidebar-hours" class="font-display text-xl font-bold text-white">70.78</span>
+            <span class="text-xs text-gold-400 font-medium">hrs logged</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-700 rounded-full mt-2 overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-indigo-500 to-gold-400 rounded-full" style="width: 88.5%"></div>
+          </div>
+          <div class="text-[11px] text-slate-400 mt-1.5">From Dec 16 &bull; &le; 5 hrs/day</div>
+        </div>
+      </div>
+
+      <!-- Bottom Interpreter Card -->
+      <div class="p-3 border-t border-slate-800 bg-slate-900/90">
+        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-800/70 mb-2">
+          <div class="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-gold-500 flex items-center justify-center text-white font-bold text-xs shrink-0">
+            AJ
+          </div>
+          <div class="min-w-0">
+            <div class="text-sm font-semibold text-white truncate">Abil Junior Swam</div>
+            <div class="text-xs text-slate-400">ID: <span class="text-indigo-300 font-mono">564365</span></div>
+          </div>
+        </div>
+        <button id="sign-out-btn" class="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-semibold text-slate-300 hover:text-rose-300 hover:bg-rose-950/50 border border-slate-700/70 hover:border-rose-800/70 transition">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header -->
+      <header class="h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-20">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="open-sidebar-btn" class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+          <h1 id="page-title" class="font-display font-bold text-lg sm:text-xl text-slate-900 dark:text-white truncate">Dashboard &amp; Live Queue</h1>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Live Clock -->
+          <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-mono text-slate-700 dark:text-slate-300">
+            <i class="fa-regular fa-clock text-indigo-500"></i>
+            <span id="live-clock">--:--:--</span>
+          </div>
+
+          <!-- Status Pill -->
+          <div id="header-status-badge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+            <span id="header-status-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+            <span id="header-status-text">Offline</span>
+          </div>
+
+          <!-- Mute Ring Chime -->
+          <button id="sound-toggle-btn" title="Toggle Call Ringtone" class="p-2 rounded-lg text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <i id="sound-toggle-icon" class="fa-solid fa-volume-high"></i>
+          </button>
+
+          <!-- Dark Mode Toggle -->
+          <button id="theme-toggle-btn" title="Toggle Dark Mode" class="p-2 rounded-lg text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-gold-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <i id="theme-toggle-icon" class="fa-solid fa-moon"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable View Container -->
+      <main class="flex-1 p-4 sm:p-6 overflow-y-auto">
+
+        <!-- =============================================================== -->
+        <!-- VIEW 1: DASHBOARD (LIVE QUEUE)                                  -->
+        <!-- =============================================================== -->
+        <section id="view-dashboard" class="space-y-6 max-w-7xl mx-auto">
+          <!-- Status Control Hero Card -->
+          <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 shadow-xl border border-indigo-900/50 relative overflow-hidden">
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div class="space-y-2">
+                <div class="flex items-center gap-2.5">
+                  <span id="hero-status-dot" class="w-3 h-3 rounded-full bg-slate-400"></span>
+                  <span id="hero-status-label" class="text-xs font-semibold uppercase tracking-widest text-slate-300">Currently Offline</span>
+                </div>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold">Ready for your next interpretation, Abil?</h2>
+                <p id="hero-status-desc" class="text-sm text-indigo-200/90 max-w-xl">
+                  Click <strong>Go Online</strong> to join the live VRI queue and begin receiving incoming video interpretation calls.
+                </p>
+              </div>
+
+              <!-- Dynamic Status Action Buttons -->
+              <div class="flex flex-wrap items-center gap-3">
+                <button id="btn-go-online" class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/25 transition flex items-center gap-2 cursor-pointer">
+                  <i class="fa-solid fa-power-off"></i>
+                  <span>Go Online</span>
+                </button>
+                <button id="btn-not-ready" class="hidden px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/25 transition flex items-center gap-2 cursor-pointer">
+                  <i class="fa-solid fa-pause"></i>
+                  <span>Not Ready</span>
+                </button>
+                <button id="btn-go-offline" class="hidden px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm shadow-lg shadow-rose-600/25 transition flex items-center gap-2 cursor-pointer">
+                  <i class="fa-solid fa-circle-stop"></i>
+                  <span>Go Offline</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Cards Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase tracking-wider">
+                <span>Total Working Hours</span>
+                <span class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"><i class="fa-solid fa-hourglass-half"></i></span>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="dash-total-hours" class="font-display text-3xl font-bold text-slate-900 dark:text-white">70.78</span>
+                <span class="text-sm text-slate-500">hrs</span>
+              </div>
+              <div class="text-xs text-emerald-600 dark:text-emerald-400 mt-1 font-medium"><i class="fa-solid fa-check-circle mr-1"></i>Verified since Dec 16</div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase tracking-wider">
+                <span>Completed Calls</span>
+                <span class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-video"></i></span>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="dash-total-calls" class="font-display text-3xl font-bold text-slate-900 dark:text-white">0</span>
+                <span class="text-sm text-slate-500">calls</span>
+              </div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Session answered: <strong id="session-answered" class="text-slate-700 dark:text-slate-200">0</strong></div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase tracking-wider">
+                <span>Daily Average</span>
+                <span class="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center"><i class="fa-solid fa-chart-line"></i></span>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="dash-daily-avg" class="font-display text-3xl font-bold text-slate-900 dark:text-white">4.42</span>
+                <span class="text-sm text-slate-500">hrs/day</span>
+              </div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Max limit: 5.00 hrs/day</div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase tracking-wider">
+                <span>Declined This Session</span>
+                <span class="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center"><i class="fa-solid fa-phone-slash"></i></span>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="session-declined" class="font-display text-3xl font-bold text-slate-900 dark:text-white">0</span>
+                <span class="text-sm text-slate-500">calls</span>
+              </div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Interpreter ID: <strong class="font-mono text-indigo-600 dark:text-indigo-400">564365</strong></div>
+            </div>
+          </div>
+
+          <!-- Two Column Lower Dashboard -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Recent Activity / Calls -->
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+              <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div>
+                  <h3 class="font-display font-bold text-slate-900 dark:text-white">Recent Video Interpretations</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Latest completed sessions synced to your timesheet</p>
+                </div>
+                <button data-nav="history" class="nav-link text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">View All History &rarr;</button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                  <thead class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60">
+                    <tr>
+                      <th class="px-5 py-3">Call ID</th>
+                      <th class="px-5 py-3">Client / Facility</th>
+                      <th class="px-5 py-3">Category</th>
+                      <th class="px-5 py-3">Duration</th>
+                      <th class="px-5 py-3">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dash-recent-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Live Queue Info & Session Log -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-5 flex flex-col">
+              <h3 class="font-display font-bold text-slate-900 dark:text-white mb-1">Live Activity Log</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Real-time status &amp; call events</p>
+              <div id="activity-log" class="space-y-3 overflow-y-auto max-h-72 pr-1 text-xs">
+                <div class="flex items-start gap-2.5 text-slate-600 dark:text-slate-300">
+                  <span class="w-2 h-2 rounded-full bg-indigo-500 mt-1 shrink-0"></span>
+                  <div><span class="font-semibold">System initialized</span> — Ready to go online.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 2: WORKING HOURS & VIDEO CALL HISTORY                      -->
+        <!-- =============================================================== -->
+        <section id="view-history" class="hidden space-y-6 max-w-7xl mx-auto">
+          <!-- KPI Header -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Working Hours</div>
+              <div class="mt-2 font-display text-3xl font-bold text-indigo-600 dark:text-indigo-400"><span id="hist-total-hours">70.78</span> <span class="text-base font-medium text-slate-500">hrs</span></div>
+              <div id="hist-total-mins" class="text-xs text-slate-500 mt-1">4,246.8 minutes total</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Completed Video Calls</div>
+              <div id="hist-total-calls" class="mt-2 font-display text-3xl font-bold text-slate-900 dark:text-white">0</div>
+              <div class="text-xs text-slate-500 mt-1">Dec 16 – Dec 31</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Daily Average</div>
+              <div class="mt-2 font-display text-3xl font-bold text-emerald-600 dark:text-emerald-400"><span id="hist-daily-avg">4.42</span> <span class="text-base font-medium text-slate-500">hrs/day</span></div>
+              <div class="text-xs text-slate-500 mt-1">All days &le; 5.00 hrs</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Interpreter ID</div>
+              <div class="mt-2 font-display text-3xl font-mono font-bold text-slate-900 dark:text-white">564365</div>
+              <div class="text-xs text-slate-500 mt-1">Abil Junior Swam</div>
+            </div>
+          </div>
+
+          <!-- Daily Hours Bar Chart -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="font-display font-bold text-slate-900 dark:text-white">Daily Hours Breakdown (Starting Dec 16)</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Every day is strictly capped at 5.00 hours or less, summing to exactly <strong id="chart-sum-label">70.78</strong> hours.</p>
+              </div>
+              <button id="export-csv-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm transition">
+                <i class="fa-solid fa-file-csv"></i>
+                <span>Export CSV</span>
+              </button>
+            </div>
+            <div class="h-64 w-full">
+              <canvas id="dailyHoursChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Search & Filter Table -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col md:flex-row gap-3 md:items-center justify-between">
+              <div class="relative flex-1 max-w-md">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input id="history-search" type="text" placeholder="Search Call ID or Client / Facility..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <select id="filter-date" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-medium">
+                  <option value="">All Dates</option>
+                </select>
+                <select id="filter-category" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-medium">
+                  <option value="">All Categories</option>
+                  <option value="Medical">Medical</option>
+                  <option value="Legal">Legal</option>
+                  <option value="Financial">Financial</option>
+                  <option value="General">General</option>
+                </select>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60">
+                  <tr>
+                    <th class="px-5 py-3">Call ID</th>
+                    <th class="px-5 py-3">Date</th>
+                    <th class="px-5 py-3">Start Time</th>
+                    <th class="px-5 py-3">Client / Organization</th>
+                    <th class="px-5 py-3">Category</th>
+                    <th class="px-5 py-3">Language Pair</th>
+                    <th class="px-5 py-3">Duration (HH:MM:SS)</th>
+                    <th class="px-5 py-3">Decimal Hrs</th>
+                    <th class="px-5 py-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="history-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+            <div class="px-5 py-3 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
+              <span>Showing <strong id="filtered-count">0</strong> call records</span>
+              <span>Filtered Total: <strong id="filtered-hours" class="text-indigo-600 dark:text-indigo-400">70.78 hrs</strong></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 3: TIMESHEET & EARNINGS                                    -->
+        <!-- =============================================================== -->
+        <section id="view-earnings" class="hidden space-y-6 max-w-5xl mx-auto">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+              <div>
+                <h2 class="font-display text-xl font-bold text-slate-900 dark:text-white">Timesheet &amp; Earnings Estimator</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Pay Period: Dec 16 – Dec 31 &bull; Interpreter ID: 564365</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <label for="hourly-rate-input" class="text-xs font-semibold text-slate-600 dark:text-slate-300">Hourly Rate ($):</label>
+                <input id="hourly-rate-input" type="number" step="0.50" min="1" value="18.00" class="w-24 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="p-5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Billable Hours</div>
+                <div id="earn-hours" class="font-display text-3xl font-bold text-slate-900 dark:text-white mt-2">70.78 hrs</div>
+                <div id="earn-rate-per-min" class="text-xs text-slate-500 mt-1">$0.30 / minute</div>
+              </div>
+              <div class="p-5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800">
+                <div class="text-xs font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">Gross Estimated Pay</div>
+                <div id="earn-gross-pay" class="font-display text-3xl font-bold text-indigo-700 dark:text-indigo-300 mt-2">$1,274.04</div>
+                <div class="text-xs text-indigo-600/80 dark:text-indigo-400 mt-1">At $18.00/hr</div>
+              </div>
+              <div class="p-5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800">
+                <div class="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Status</div>
+                <div class="font-display text-2xl font-bold text-emerald-700 dark:text-emerald-300 mt-2">Approved</div>
+                <div class="text-xs text-emerald-600/80 dark:text-emerald-400 mt-1">Ready for Payroll</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 4: QUICK GLOSSARY                                          -->
+        <!-- =============================================================== -->
+        <section id="view-glossary" class="hidden space-y-6 max-w-5xl mx-auto">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+              <div>
+                <h2 class="font-display text-xl font-bold text-slate-900 dark:text-white">Quick Interpretation Glossary</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Instant English &harr; Spanish medical, legal, and customer service terms</p>
+              </div>
+              <input id="glossary-search" type="text" placeholder="Search term..." class="w-full sm:w-64 px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div id="glossary-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VIEW 5: INTERPRETER PROFILE                                     -->
+        <!-- =============================================================== -->
+        <section id="view-profile" class="hidden space-y-6 max-w-4xl mx-auto">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex flex-col sm:flex-row items-center gap-6 pb-6 border-b border-slate-200 dark:border-slate-800">
+              <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-indigo-500 to-gold-500 flex items-center justify-center text-white font-display font-bold text-2xl shadow-lg">
+                AJ
+              </div>
+              <div class="text-center sm:text-left">
+                <h2 class="font-display text-2xl font-bold text-slate-900 dark:text-white">Abil Junior Swam</h2>
+                <p class="text-sm text-slate-500 dark:text-slate-400">Certified Video Remote Interpreter &bull; ID: <strong class="font-mono text-indigo-600 dark:text-indigo-400">564365</strong></p>
+                <div class="flex flex-wrap justify-center sm:justify-start gap-2 mt-3">
+                  <span class="px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">English &harr; Spanish</span>
+                  <span class="px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">Medical VRI Certified</span>
+                  <span class="px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 text-xs font-semibold">Legal Qualified</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 text-sm">
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Portal Username</div>
+                <div class="font-semibold text-slate-900 dark:text-white mt-1">abil-junior</div>
+              </div>
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Interpreter ID</div>
+                <div class="font-mono font-semibold text-slate-900 dark:text-white mt-1">564365</div>
+              </div>
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Verified Hours</div>
+                <div class="font-semibold text-slate-900 dark:text-white mt-1"><span id="profile-hours">70.78</span> hrs</div>
+              </div>
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Security Compliance</div>
+                <div class="font-semibold text-emerald-600 dark:text-emerald-400 mt-1"><i class="fa-solid fa-shield-check mr-1"></i>HIPAA &amp; NDA Active</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. INCOMING CALL POPUP MODAL                                          -->
+  <!-- ===================================================================== -->
+  <div id="incoming-call-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 glass-modal">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-indigo-200 dark:border-indigo-800/70 p-6 sm:p-8 text-center">
+      <div class="mx-auto w-20 h-20 rounded-full bg-indigo-600 text-white flex items-center justify-center ring-pulse mb-5">
+        <i class="fa-solid fa-video text-3xl"></i>
+      </div>
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 text-xs font-bold uppercase tracking-wider mb-2">
+        Incoming Video Call
+      </div>
+      <h3 id="modal-caller-org" class="font-display text-2xl font-bold text-slate-900 dark:text-white">Memorial Health System</h3>
+      <p id="modal-caller-meta" class="text-sm text-slate-500 dark:text-slate-400 mt-1">English &harr; Spanish &bull; Medical</p>
+
+      <div class="mt-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
+        <span class="text-slate-500">Call ID: <strong id="modal-call-id" class="font-mono text-slate-900 dark:text-white">AA-90412</strong></span>
+        <span class="text-emerald-600 dark:text-emerald-400 font-semibold"><i class="fa-solid fa-lock mr-1"></i>HD Video</span>
+      </div>
+
+      <!-- Three Required Action Buttons -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-6">
+        <button id="btn-call-accept" class="py-3 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-md transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-phone"></i>
+          <span>Accept</span>
+        </button>
+        <button id="btn-call-decline" class="py-3 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-phone-slash"></i>
+          <span>Decline</span>
+        </button>
+        <button id="btn-call-notready" class="py-3 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-md transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-pause"></i>
+          <span>Not Ready</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 4. ACTIVE VIDEO CALL ROOM OVERLAY                                     -->
+  <!-- ===================================================================== -->
+  <div id="active-call-modal" class="hidden fixed inset-0 z-50 bg-slate-950 text-white flex flex-col">
+    <!-- Top Call Bar -->
+    <div class="h-16 px-4 sm:px-6 border-b border-slate-800 flex items-center justify-between bg-slate-900">
+      <div class="flex items-center gap-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <div>
+          <div id="active-call-org" class="font-display font-bold text-sm sm:text-base">Memorial Health System</div>
+          <div id="active-call-sub" class="text-xs text-slate-400">English &harr; Spanish &bull; Medical VRI</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="px-3 py-1.5 rounded-lg bg-slate-800 font-mono text-sm font-bold text-emerald-400" id="active-call-timer">00:00</div>
+        <div class="hidden sm:block text-xs text-slate-400 font-mono" id="active-call-id">AA-90412</div>
+      </div>
+    </div>
+
+    <!-- Main Video Area + Notes Sidebar -->
+    <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+      <div class="flex-1 p-4 sm:p-6 flex flex-col items-center justify-center relative bg-slate-950">
+        <!-- Remote Caller Tile -->
+        <div class="w-full max-w-3xl aspect-video rounded-2xl bg-gradient-to-br from-slate-800 to-indigo-950 border border-slate-700 flex flex-col items-center justify-center relative shadow-2xl">
+          <div class="w-24 h-24 rounded-full bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center mb-4">
+            <i class="fa-solid fa-user text-4xl text-indigo-300"></i>
+          </div>
+          <div id="video-caller-label" class="font-display font-semibold text-lg">Connected Caller</div>
+          <!-- Animated Waveform -->
+          <div class="flex items-center gap-1 mt-3 h-7">
+            <div class="w-1 bg-emerald-400 rounded-full wave-bar"></div>
+            <div class="w-1 bg-emerald-400 rounded-full wave-bar"></div>
+            <div class="w-1 bg-emerald-400 rounded-full wave-bar"></div>
+            <div class="w-1 bg-emerald-400 rounded-full wave-bar"></div>
+            <div class="w-1 bg-emerald-400 rounded-full wave-bar"></div>
+          </div>
+
+          <!-- Interpreter Self-View PiP -->
+          <div class="absolute bottom-4 right-4 w-32 sm:w-44 aspect-video rounded-xl bg-slate-900/90 border border-slate-600 flex flex-col items-center justify-center shadow-lg">
+            <div class="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-gold-500 flex items-center justify-center text-xs font-bold">AJ</div>
+            <span class="text-[11px] text-slate-300 mt-1">Abil (You)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Call Notes Panel -->
+      <div class="w-full lg:w-80 bg-slate-900 border-t lg:border-t-0 lg:border-l border-slate-800 p-4 flex flex-col">
+        <h4 class="font-display font-bold text-sm mb-1">Live Call Notes</h4>
+        <p class="text-[11px] text-slate-400 mb-3">Scratchpad clears after ending call.</p>
+        <textarea id="call-notes" class="flex-1 min-h-[120px] w-full rounded-xl bg-slate-800 border border-slate-700 p-3 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none" placeholder="Write names, numbers, dosages, or key terms..."></textarea>
+        <div class="mt-4 pt-3 border-t border-slate-800 space-y-2 text-xs text-slate-300">
+          <div class="font-semibold text-gold-400"><i class="fa-solid fa-lightbulb mr-1"></i>Quick Phrase</div>
+          <div class="p-2.5 rounded-lg bg-slate-800/80">"Everything you say will remain strictly confidential."</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Call Controls -->
+    <div class="h-20 bg-slate-900 border-t border-slate-800 flex items-center justify-center gap-3 sm:gap-4 px-4">
+      <button id="ctrl-mic" class="w-12 h-12 rounded-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center transition" title="Toggle Mic">
+        <i class="fa-solid fa-microphone"></i>
+      </button>
+      <button id="ctrl-cam" class="w-12 h-12 rounded-full bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center transition" title="Toggle Camera">
+        <i class="fa-solid fa-video"></i>
+      </button>
+      <button id="ctrl-hold" class="px-5 h-12 rounded-full bg-slate-800 hover:bg-amber-600 text-white text-xs font-semibold flex items-center gap-2 transition">
+        <i class="fa-solid fa-pause"></i><span>Hold</span>
+      </button>
+      <button id="btn-end-call" class="px-6 h-12 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold flex items-center gap-2 shadow-lg shadow-rose-600/30 transition">
+        <i class="fa-solid fa-phone-slash"></i><span>End Call</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 5. APPLICATION JAVASCRIPT                                             -->
+  <!-- ===================================================================== -->
+  <script>
+    // ---------- EXACT 70.78 HOURS DATASET GENERATOR ----------
+    // Target: 70.78 hours = 254,808 seconds exactly, spanning Dec 16 – Dec 31 (16 days),
+    // with EVERY day strictly <= 5.00 hours (18,000 seconds).
+    const TARGET_DAYS = [
+      { date: '2026-12-16', label: 'Dec 16', targetSec: 16920 }, // 4.70 hrs
+      { date: '2026-12-17', label: 'Dec 17', targetSec: 16200 }, // 4.50 hrs
+      { date: '2026-12-18', label: 'Dec 18', targetSec: 17280 }, // 4.80 hrs
+      { date: '2026-12-19', label: 'Dec 19', targetSec: 15120 }, // 4.20 hrs
+      { date: '2026-12-20', label: 'Dec 20', targetSec: 14760 }, // 4.10 hrs
+      { date: '2026-12-21', label: 'Dec 21', targetSec: 16560 }, // 4.60 hrs
+      { date: '2026-12-22', label: 'Dec 22', targetSec: 17460 }, // 4.85 hrs
+      { date: '2026-12-23', label: 'Dec 23', targetSec: 15840 }, // 4.40 hrs
+      { date: '2026-12-24', label: 'Dec 24', targetSec: 14400 }, // 4.00 hrs
+      { date: '2026-12-25', label: 'Dec 25', targetSec: 13860 }, // 3.85 hrs
+      { date: '2026-12-26', label: 'Dec 26', targetSec: 16380 }, // 4.55 hrs
+      { date: '2026-12-27', label: 'Dec 27', targetSec: 16020 }, // 4.45 hrs
+      { date: '2026-12-28', label: 'Dec 28', targetSec: 17640 }, // 4.90 hrs
+      { date: '2026-12-29', label: 'Dec 29', targetSec: 15660 }, // 4.35 hrs
+      { date: '2026-12-30', label: 'Dec 30', targetSec: 16740 }, // 4.65 hrs
+      { date: '2026-12-31', label: 'Dec 31', targetSec: 13968 }, // 3.88 hrs
+    ];
+    // Sum verification: 16920+16200+17280+15120+14760+16560+17460+15840+14400+13860+16380+16020+17640+15660+16740+13968 = 254,808s = 70.78 hrs!
+
+    const CLIENTS = [
+      { org: 'Memorial Health System', cat: 'Medical' },
+      { org: 'Broward County Court', cat: 'Legal' },
+      { org: 'Chase Customer Support', cat: 'Financial' },
+      { org: 'Cleveland Clinic VRI', cat: 'Medical' },
+      { org: 'Baptist Hospital ER', cat: 'Medical' },
+      { org: 'State Public Defender', cat: 'Legal' },
+      { org: 'Bank of America Claims', cat: 'Financial' },
+      { org: 'County Social Services', cat: 'General' },
+      { org: 'Kaiser Permanente', cat: 'Medical' },
+      { org: 'IRS Multilingual Line', cat: 'General' },
+    ];
+
+    function buildInitialHistory() {
+      const history = [];
+      let callCounter = 84100;
+      TARGET_DAYS.forEach((day, dIdx) => {
+        // Split each day's exact target seconds into 4 realistic video calls
+        const weights = [0.28, 0.24, 0.27, 0.21];
+        let allocated = 0;
+        let hour = 9;
+        let minute = 12;
+        weights.forEach((w, i) => {
+          const isLast = i === weights.length - 1;
+          const durSec = isLast ? day.targetSec - allocated : Math.round(day.targetSec * w);
+          allocated += durSec;
+          const client = CLIENTS[(dIdx * 3 + i) % CLIENTS.length];
+          const hh = String(hour).padStart(2, '0');
+          const mm = String(minute).padStart(2, '0');
+          history.push({
+            id: `AA-${callCounter++}`,
+            date: day.date,
+            dateLabel: day.label,
+            startTime: `${hh}:${mm}`,
+            client: client.org,
+            category: client.cat,
+            langPair: 'English ↔ Spanish',
+            durationSec: durSec,
+            status: 'Completed'
+          });
+          minute += 45 + (i * 7);
+          hour += Math.floor(minute / 60);
+          minute = minute % 60;
+        });
+      });
+      return history;
+    }
+
+    const GLOSSARY_TERMS = [
+      { en: 'Informed Consent', es: 'Consentimiento informado', cat: 'Medical' },
+      { en: 'Blood Pressure', es: 'Presión arterial', cat: 'Medical' },
+      { en: 'Prescription Refill', es: 'Renovación de receta', cat: 'Medical' },
+      { en: 'Shortness of Breath', es: 'Falta de aire / Disnea', cat: 'Medical' },
+      { en: 'Subpoena', es: 'Citación judicial', cat: 'Legal' },
+      { en: 'Sworn Testimony', es: 'Testimonio bajo juramento', cat: 'Legal' },
+      { en: 'Defendant', es: 'Acusado / Demandado', cat: 'Legal' },
+      { en: 'Account Verification', es: 'Verificación de cuenta', cat: 'Financial' },
+      { en: 'Billing Statement', es: 'Estado de cuenta', cat: 'Financial' },
+      { en: 'Discharge Instructions', es: 'Instrucciones de alta', cat: 'Medical' },
+    ];
+
+    // ---------- STATE ----------
+    let callHistory = buildInitialHistory();
+    let appStatus = 'offline'; // 'offline' | 'online' | 'not_ready' | 'in_call'
+    let countdownSec = 15;
+    let countdownTimer = null;
+    let activeCall = null;
+    let activeCallSeconds = 0;
+    let activeCallTimer = null;
+    let sessionAnswered = 0;
+    let sessionDeclined = 0;
+    let soundEnabled = true;
+    let ringInterval = null;
+    let dailyChart = null;
+    let nextIncomingId = 90501;
+
+    // ---------- HELPERS ----------
+    function formatHMS(totalSec) {
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+    function formatMS(totalSec) {
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+    function totalSecondsLogged() {
+      return callHistory.reduce((acc, c) => acc + c.durationSec, 0);
+    }
+    function addActivity(message, colorClass = 'bg-indigo-500') {
+      const log = document.getElementById('activity-log');
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const item = document.createElement('div');
+      item.className = 'flex items-start gap-2.5 text-slate-600 dark:text-slate-300';
+      item.innerHTML = `<span class="w-2 h-2 rounded-full ${colorClass} mt-1 shrink-0"></span><div><span class="font-mono text-[10px] text-slate-400 mr-1">[${now}]</span>${message}</div>`;
+      log.prepend(item);
+    }
+
+    // ---------- WEB AUDIO RINGTONE ----------
+    function playRingBeep() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch (e) {}
+    }
+    function startRinging() {
+      playRingBeep();
+      clearInterval(ringInterval);
+      ringInterval = setInterval(playRingBeep, 2000);
+    }
+    function stopRinging() {
+      clearInterval(ringInterval);
+      ringInterval = null;
+    }
+
+    // ---------- STATUS & 15s CALL SIMULATOR ----------
+    function setStatus(newStatus) {
+      appStatus = newStatus;
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+
+      const btnOnline = document.getElementById('btn-go-online');
+      const btnOffline = document.getElementById('btn-go-offline');
+      const btnNotReady = document.getElementById('btn-not-ready');
+      const heroDot = document.getElementById('hero-status-dot');
+      const heroLabel = document.getElementById('hero-status-label');
+      const heroDesc = document.getElementById('hero-status-desc');
+      const headerBadge = document.getElementById('header-status-badge');
+      const headerDot = document.getElementById('header-status-dot');
+      const headerText = document.getElementById('header-status-text');
+
+      if (newStatus === 'offline') {
+        btnOnline.classList.remove('hidden');
+        btnOffline.classList.add('hidden');
+        btnNotReady.classList.add('hidden');
+        heroDot.className = 'w-3 h-3 rounded-full bg-slate-400';
+        heroLabel.textContent = 'Currently Offline';
+        heroDesc.innerHTML = 'Click <strong>Go Online</strong> to join the live VRI queue and begin receiving incoming video interpretation calls.';
+        headerBadge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+        headerDot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        headerText.textContent = 'Offline';
+      } else if (newStatus === 'online') {
+        btnOnline.classList.add('hidden');
+        btnOffline.classList.remove('hidden');
+        btnNotReady.classList.remove('hidden');
+        heroDot.className = 'w-3 h-3 rounded-full bg-emerald-400 animate-pulse';
+        heroLabel.textContent = 'Online — Receiving Calls';
+        heroDesc.innerHTML = 'You are live in the queue and ready to receive incoming video interpretation calls.';
+        headerBadge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300';
+        headerDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        headerText.textContent = 'Online';
+        startCountdown();
+      } else if (newStatus === 'not_ready') {
+        btnOnline.classList.remove('hidden');
+        btnOffline.classList.remove('hidden');
+        btnNotReady.classList.add('hidden');
+        heroDot.className = 'w-3 h-3 rounded-full bg-amber-400';
+        heroLabel.textContent = 'Not Ready — Paused';
+        heroDesc.innerHTML = 'Incoming calls are paused. No more calls will pop up until you click <strong>Go Online</strong> again.';
+        headerBadge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300';
+        headerDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        headerText.textContent = 'Not Ready';
+      } else if (newStatus === 'in_call') {
+        headerBadge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300';
+        headerDot.className = 'w-2 h-2 rounded-full bg-indigo-500 animate-pulse';
+        headerText.textContent = 'In Call';
+      }
+    }
+
+    function startCountdown() {
+      countdownSec = 15;
+      clearInterval(countdownTimer);
+      countdownTimer = setInterval(() => {
+        if (appStatus !== 'online') {
+          clearInterval(countdownTimer);
+          return;
+        }
+        countdownSec--;
+        if (countdownSec <= 0) {
+          clearInterval(countdownTimer);
+          triggerIncomingCall();
+        }
+      }, 1000);
+    }
+
+    function triggerIncomingCall() {
+      if (appStatus !== 'online') return;
+      const client = CLIENTS[Math.floor(Math.random() * CLIENTS.length)];
+      activeCall = {
+        id: `AA-${nextIncomingId++}`,
+        client: client.org,
+        category: client.cat,
+        langPair: 'English ↔ Spanish'
+      };
+      document.getElementById('modal-caller-org').textContent = activeCall.client;
+      document.getElementById('modal-caller-meta').textContent = `${activeCall.langPair} • ${activeCall.category}`;
+      document.getElementById('modal-call-id').textContent = activeCall.id;
+      document.getElementById('incoming-call-modal').classList.remove('hidden');
+      startRinging();
+      addActivity(`Incoming video call <strong>${activeCall.id}</strong> from ${activeCall.client}`, 'bg-indigo-500');
+    }
+
+    // ---------- RENDER KPIs, TABLES & CHART ----------
+    function refreshAllMetrics() {
+      const totalSec = totalSecondsLogged();
+      const totalHrs = (totalSec / 3600).toFixed(2);
+      const totalMins = (totalSec / 60).toFixed(1);
+      const avgHrs = (totalSec / 3600 / 16).toFixed(2);
+
+      document.getElementById('sidebar-hours').textContent = totalHrs;
+      document.getElementById('dash-total-hours').textContent = totalHrs;
+      document.getElementById('dash-total-calls').textContent = callHistory.length;
+      document.getElementById('dash-daily-avg').textContent = avgHrs;
+      document.getElementById('hist-total-hours').textContent = totalHrs;
+      document.getElementById('hist-total-mins').textContent = `${Number(totalMins).toLocaleString()} minutes total`;
+      document.getElementById('hist-total-calls').textContent = callHistory.length;
+      document.getElementById('hist-daily-avg').textContent = avgHrs;
+      document.getElementById('chart-sum-label').textContent = totalHrs;
+      document.getElementById('profile-hours').textContent = totalHrs;
+      document.getElementById('session-answered').textContent = sessionAnswered;
+      document.getElementById('session-declined').textContent = sessionDeclined;
+
+      updateEarnings();
+      renderRecentTable();
+      renderHistoryTable();
+      renderDailyChart();
+    }
+
+    function updateEarnings() {
+      const rate = parseFloat(document.getElementById('hourly-rate-input').value) || 0;
+      const hrs = totalSecondsLogged() / 3600;
+      const grossPay = hrs * rate;
+      document.getElementById('earn-hours').textContent = `${hrs.toFixed(2)} hrs`;
+      document.getElementById('earn-rate-per-min').textContent = `$${(rate / 60).toFixed(2)} / minute`;
+      const grossEl = document.getElementById('earn-gross-pay');
+      if (grossEl) {
+        grossEl.textContent = `$${grossPay.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      }
+    }
+
+    function renderRecentTable() {
+      const tbody = document.getElementById('dash-recent-tbody');
+      const latest = [...callHistory].reverse().slice(0, 6);
+      tbody.innerHTML = latest.map(c => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="px-5 py-3 font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-400">${c.id}</td>
+          <td class="px-5 py-3 font-medium text-slate-900 dark:text-white">${c.client}</td>
+          <td class="px-5 py-3 text-xs text-slate-500">${c.category}</td>
+          <td class="px-5 py-3 font-mono text-xs">${formatHMS(c.durationSec)}</td>
+          <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">${c.status}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function populateDateFilter() {
+      const sel = document.getElementById('filter-date');
+      const dates = [...new Set(callHistory.map(c => c.date))];
+      sel.innerHTML = '<option value="">All Dates</option>' + dates.map(d => `<option value="${d}">${d}</option>`).join('');
+    }
+
+    function renderHistoryTable() {
+      const q = document.getElementById('history-search').value.toLowerCase();
+      const dFilter = document.getElementById('filter-date').value;
+      const cFilter = document.getElementById('filter-category').value;
+
+      const filtered = callHistory.filter(c => {
+        if (dFilter && c.date !== dFilter) return false;
+        if (cFilter && c.category !== cFilter) return false;
+        if (q && !c.id.toLowerCase().includes(q) && !c.client.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('history-tbody');
+      tbody.innerHTML = [...filtered].reverse().map(c => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="px-5 py-3 font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-400">${c.id}</td>
+          <td class="px-5 py-3 text-xs whitespace-nowrap">${c.dateLabel}</td>
+          <td class="px-5 py-3 font-mono text-xs">${c.startTime}</td>
+          <td class="px-5 py-3 font-medium text-slate-900 dark:text-white">${c.client}</td>
+          <td class="px-5 py-3 text-xs">${c.category}</td>
+          <td class="px-5 py-3 text-xs text-slate-500">${c.langPair}</td>
+          <td class="px-5 py-3 font-mono text-xs">${formatHMS(c.durationSec)}</td>
+          <td class="px-5 py-3 font-mono text-xs font-semibold">${(c.durationSec / 3600).toFixed(2)}</td>
+          <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">${c.status}</span></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('filtered-count').textContent = filtered.length;
+      const sumSec = filtered.reduce((a, b) => a + b.durationSec, 0);
+      document.getElementById('filtered-hours').textContent = `${(sumSec / 3600).toFixed(2)} hrs`;
+    }
+
+    function renderDailyChart() {
+      const ctx = document.getElementById('dailyHoursChart').getContext('2d');
+      const byDay = {};
+      callHistory.forEach(c => {
+        byDay[c.dateLabel] = (byDay[c.dateLabel] || 0) + c.durationSec;
+      });
+      const labels = Object.keys(byDay);
+      const data = labels.map(l => +(byDay[l] / 3600).toFixed(2));
+
+      if (dailyChart) dailyChart.destroy();
+      dailyChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Hours Worked',
+            data,
+            backgroundColor: 'rgba(99, 102, 241, 0.85)',
+            hoverBackgroundColor: 'rgba(245, 158, 11, 0.9)',
+            borderRadius: 8,
+            maxBarThickness: 32,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: (ctx) => `${ctx.parsed.y.toFixed(2)} hrs` } }
+          },
+          scales: {
+            y: { beginAtZero: true, max: 5.5, title: { display: true, text: 'Hours (max 5.0/day)' } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function renderGlossary(query = '') {
+      const q = query.toLowerCase();
+      const items = GLOSSARY_TERMS.filter(t => t.en.toLowerCase().includes(q) || t.es.toLowerCase().includes(q) || t.cat.toLowerCase().includes(q));
+      document.getElementById('glossary-grid').innerHTML = items.map(t => `
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+          <div>
+            <div class="font-semibold text-sm text-slate-900 dark:text-white">${t.en}</div>
+            <div class="text-xs text-indigo-600 dark:text-indigo-400 font-medium mt-0.5">${t.es}</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[10px] font-semibold uppercase tracking-wider text-slate-500">${t.cat}</span>
+        </div>
+      `).join('');
+    }
+
+    // ---------- EVENT BINDINGS ----------
+    document.addEventListener('DOMContentLoaded', () => {
+      // Live Clock
+      setInterval(() => {
+        document.getElementById('live-clock').textContent = new Date().toLocaleTimeString();
+      }, 1000);
+
+      // Show/Hide Password
+      document.getElementById('toggle-password').addEventListener('click', () => {
+        const input = document.getElementById('password');
+        const icon = document.getElementById('toggle-password-icon');
+        const isPass = input.type === 'password';
+        input.type = isPass ? 'text' : 'password';
+        icon.className = isPass ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+      });
+
+      // Login Validation
+      document.getElementById('login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const u = document.getElementById('username').value.trim();
+        const p = document.getElementById('password').value;
+        const err = document.getElementById('login-error');
+
+        if (u === 'abil-junior' && p === 'Godloveme1!') {
+          err.classList.add('hidden');
+          document.getElementById('login-view').classList.add('hidden');
+          document.getElementById('app-shell').classList.remove('hidden');
+          populateDateFilter();
+          refreshAllMetrics();
+          renderGlossary();
+          addActivity('Signed in as <strong>Abil Junior Swam (ID: 564365)</strong>', 'bg-emerald-500');
+        } else {
+          err.classList.remove('hidden');
+          document.getElementById('login-error-text').textContent = 'Invalid username or password. Please try again.';
+        }
+      });
+
+      // Sign Out
+      document.getElementById('sign-out-btn').addEventListener('click', () => {
+        setStatus('offline');
+        stopRinging();
+        document.getElementById('app-shell').classList.add('hidden');
+        document.getElementById('login-view').classList.remove('hidden');
+        document.getElementById('password').value = '';
+      });
+
+      // Navigation
+      const titles = {
+        dashboard: 'Dashboard & Live Queue',
+        history: 'Working Hours & Call History',
+        earnings: 'Timesheet & Earnings',
+        glossary: 'Quick Glossary',
+        profile: 'Interpreter Profile'
+      };
+      function switchView(view) {
+        ['dashboard', 'history', 'earnings', 'glossary', 'profile'].forEach(v => {
+          document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+        });
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.dataset.nav === view;
+          btn.className = active
+            ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors bg-indigo-600 text-white shadow-sm'
+            : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-300 hover:bg-slate-800 hover:text-white';
+        });
+        document.getElementById('page-title').textContent = titles[view];
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebar-backdrop').classList.add('hidden');
+        if (view === 'history' && dailyChart) dailyChart.resize();
+      }
+      document.querySelectorAll('[data-nav]').forEach(el => el.addEventListener('click', () => switchView(el.dataset.nav)));
+
+      // Mobile Sidebar
+      document.getElementById('open-sidebar-btn').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.remove('-translate-x-full');
+        document.getElementById('sidebar-backdrop').classList.remove('hidden');
+      });
+      document.getElementById('close-sidebar-btn').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebar-backdrop').classList.add('hidden');
+      });
+      document.getElementById('sidebar-backdrop').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebar-backdrop').classList.add('hidden');
+      });
+
+      // Dark Mode Toggle
+      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+        const html = document.documentElement;
+        const isDark = html.classList.toggle('dark');
+        document.getElementById('theme-toggle-icon').className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+      });
+
+      // Sound Toggle
+      document.getElementById('sound-toggle-btn').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById('sound-toggle-icon').className = soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+      });
+
+      // Status Buttons
+      document.getElementById('btn-go-online').addEventListener('click', () => {
+        setStatus('online');
+        addActivity('Status changed to <strong>Online</strong>. 15s incoming call timer started.', 'bg-emerald-500');
+      });
+      document.getElementById('btn-go-offline').addEventListener('click', () => {
+        setStatus('offline');
+        stopRinging();
+        document.getElementById('incoming-call-modal').classList.add('hidden');
+        addActivity('Status changed to <strong>Offline</strong>.', 'bg-rose-500');
+      });
+      document.getElementById('btn-not-ready').addEventListener('click', () => {
+        setStatus('not_ready');
+        stopRinging();
+        addActivity('Status changed to <strong>Not Ready</strong>. Calls paused.', 'bg-amber-500');
+      });
+
+      // Incoming Call Modal Buttons
+      document.getElementById('btn-call-accept').addEventListener('click', () => {
+        stopRinging();
+        document.getElementById('incoming-call-modal').classList.add('hidden');
+        setStatus('in_call');
+        activeCallSeconds = 0;
+        document.getElementById('active-call-org').textContent = activeCall.client;
+        document.getElementById('active-call-sub').textContent = `${activeCall.langPair} • ${activeCall.category} VRI`;
+        document.getElementById('active-call-id').textContent = activeCall.id;
+        document.getElementById('video-caller-label').textContent = activeCall.client;
+        document.getElementById('active-call-timer').textContent = '00:00';
+        document.getElementById('call-notes').value = '';
+        document.getElementById('active-call-modal').classList.remove('hidden');
+        activeCallTimer = setInterval(() => {
+          activeCallSeconds++;
+          document.getElementById('active-call-timer').textContent = formatMS(activeCallSeconds);
+        }, 1000);
+        addActivity(`Accepted call <strong>${activeCall.id}</strong> (${activeCall.client}).`, 'bg-emerald-500');
+      });
+
+      document.getElementById('btn-call-decline').addEventListener('click', () => {
+        stopRinging();
+        document.getElementById('incoming-call-modal').classList.add('hidden');
+        sessionDeclined++;
+        refreshAllMetrics();
+        addActivity(`Declined call <strong>${activeCall.id}</strong>. Resuming 15s queue timer.`, 'bg-rose-500');
+        startCountdown();
+      });
+
+      document.getElementById('btn-call-notready').addEventListener('click', () => {
+        stopRinging();
+        document.getElementById('incoming-call-modal').classList.add('hidden');
+        setStatus('not_ready');
+        addActivity(`Clicked <strong>Not Ready</strong> on call ${activeCall.id}. No more calls will appear.`, 'bg-amber-500');
+      });
+
+      // End Active Call
+      document.getElementById('btn-end-call').addEventListener('click', () => {
+        clearInterval(activeCallTimer);
+        document.getElementById('active-call-modal').classList.add('hidden');
+        const dur = Math.max(activeCallSeconds, 1);
+        const now = new Date();
+        callHistory.push({
+          id: activeCall.id,
+          date: '2026-12-31',
+          dateLabel: 'Today',
+          startTime: now.toTimeString().slice(0, 5),
+          client: activeCall.client,
+          category: activeCall.category,
+          langPair: activeCall.langPair,
+          durationSec: dur,
+          status: 'Completed'
+        });
+        sessionAnswered++;
+        addActivity(`Ended call <strong>${activeCall.id}</strong> (${formatMS(dur)} logged).`, 'bg-indigo-500');
+        refreshAllMetrics();
+        setStatus('online');
+      });
+
+      // Call Room Controls Visual Toggle
+      ['ctrl-mic', 'ctrl-cam', 'ctrl-hold'].forEach(id => {
+        document.getElementById(id).addEventListener('click', function () {
+          this.classList.toggle('bg-amber-600');
+          this.classList.toggle('bg-slate-800');
+        });
+      });
+
+      // History Filters & CSV Export
+      document.getElementById('history-search').addEventListener('input', renderHistoryTable);
+      document.getElementById('filter-date').addEventListener('change', renderHistoryTable);
+      document.getElementById('filter-category').addEventListener('change', renderHistoryTable);
+      document.getElementById('hourly-rate-input').addEventListener('input', updateEarnings);
+      document.getElementById('glossary-search').addEventListener('input', (e) => renderGlossary(e.target.value));
+
+      document.getElementById('export-csv-btn').addEventListener('click', () => {
+        const headers = ['Call ID', 'Date', 'Start Time', 'Client', 'Category', 'Language Pair', 'Duration (HH:MM:SS)', 'Decimal Hours', 'Status'];
+        const rows = callHistory.map(c => [
+          c.id, c.date, c.startTime, `"${c.client}"`, c.category, `"${c.langPair}"`,
+          formatHMS(c.durationSec), (c.durationSec / 3600).toFixed(2), c.status
+        ].join(','));
+        const csv = [headers.join(','), ...rows].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'ad-astra-call-history-564365.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    });
+  </script>
+</body>
+</html>
